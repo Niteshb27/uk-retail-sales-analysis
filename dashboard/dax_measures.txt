@@ -1,0 +1,113 @@
+// =====================================================================
+// DAX Measures — UK Retail Sales Dashboard
+// =====================================================================
+// Paste each measure into Power BI: right-click 'retail' table → New Measure
+// =====================================================================
+
+
+// ---- Core revenue measures ----
+
+Total Revenue =
+CALCULATE(
+    SUM(retail[TotalPrice]),
+    retail[IsReturn] = FALSE,
+    retail[IsNonProduct] = FALSE,
+    retail[Price] > 0
+)
+
+Total Orders =
+CALCULATE(
+    DISTINCTCOUNT(retail[Invoice]),
+    retail[IsReturn] = FALSE,
+    retail[IsNonProduct] = FALSE
+)
+
+Total Customers =
+CALCULATE(
+    DISTINCTCOUNT(retail[CustomerID]),
+    retail[IsReturn] = FALSE,
+    retail[CustomerID] <> BLANK()
+)
+
+Total Units Sold =
+CALCULATE(
+    SUM(retail[Quantity]),
+    retail[IsReturn] = FALSE,
+    retail[IsNonProduct] = FALSE
+)
+
+Avg Order Value =
+DIVIDE([Total Revenue], [Total Orders])
+
+
+// ---- Returns / wastage measures ----
+
+Total Returns Value =
+CALCULATE(
+    SUMX(retail, ABS(retail[TotalPrice])),
+    retail[IsReturn] = TRUE,
+    retail[IsNonProduct] = FALSE
+)
+
+Returns Units =
+CALCULATE(
+    SUMX(retail, ABS(retail[Quantity])),
+    retail[IsReturn] = TRUE
+)
+
+Return Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(retail), retail[IsReturn] = TRUE),
+    COUNTROWS(retail)
+) * 100
+
+
+// ---- Time intelligence ----
+
+Revenue YoY % =
+VAR Current_Rev = [Total Revenue]
+VAR Prev_Rev =
+    CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(DateTable[Date]))
+RETURN
+    DIVIDE(Current_Rev - Prev_Rev, Prev_Rev) * 100
+
+Running Total Revenue =
+CALCULATE(
+    [Total Revenue],
+    FILTER(
+        ALLSELECTED(DateTable[Date]),
+        DateTable[Date] <= MAX(DateTable[Date])
+    )
+)
+
+MoM Growth % =
+VAR Current_Rev = [Total Revenue]
+VAR Prev_Rev =
+    CALCULATE([Total Revenue], DATEADD(DateTable[Date], -1, MONTH))
+RETURN
+    DIVIDE(Current_Rev - Prev_Rev, Prev_Rev) * 100
+
+
+// ---- Customer analysis ----
+
+% of Total Revenue =
+DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALL(retail)))
+
+Customer Rank =
+RANKX(ALL(retail[CustomerID]), [Total Revenue],, DESC, Dense)
+
+Repeat Customers =
+COUNTROWS(
+    FILTER(
+        VALUES(retail[CustomerID]),
+        CALCULATE(DISTINCTCOUNT(retail[Invoice])) > 1
+    )
+)
+
+One-time Customers =
+COUNTROWS(
+    FILTER(
+        VALUES(retail[CustomerID]),
+        CALCULATE(DISTINCTCOUNT(retail[Invoice])) = 1
+    )
+)
