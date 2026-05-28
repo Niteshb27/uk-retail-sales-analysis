@@ -7,7 +7,7 @@
 📊 **Dataset:** [UCI Online Retail II](https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci) (~1.07M transactions, Dec 2009 – Dec 2011)
 🛠️ **Tools:** Python (Pandas, NumPy), SQL (SQLite/DuckDB), Power BI, DAX, Matplotlib
 
-![Executive Overview](screenshots/01_overview.png)
+![Power BI Dashboard](screenshots/powerbi_dashboard.png)
 
 ---
 
